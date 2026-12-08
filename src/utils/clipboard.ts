@@ -1,4 +1,4 @@
-import { Toast, getPreferenceValues, popToRoot, showHUD, showToast } from "@raycast/api";
+import { Toast, closeMainWindow, getPreferenceValues, popToRoot, showHUD, showToast } from "@raycast/api";
 import { capitalize } from "~/utils/strings";
 
 /** Displays a HUD or Toast and closes the window or not, depending on the preferences. */
@@ -8,10 +8,11 @@ export async function showCopySuccessMessage(title: string, message?: string) {
 
   if (action === "keepOpen") {
     await showToast({ title: messageTitle, message, style: Toast.Style.Success });
-  } else if (action === "closeAndPopToRoot") {
-    await showHUD(messageTitle);
-    await popToRoot();
-  } else {
-    await showHUD(messageTitle);
+    return;
   }
+
+  // Close explicitly: Raycast's showHUD also closes the window, but Tinycast's doesn't.
+  await closeMainWindow();
+  if (action === "closeAndPopToRoot") await popToRoot();
+  await showHUD(messageTitle);
 }
