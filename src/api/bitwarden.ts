@@ -28,6 +28,7 @@ import { ReceivedSend, Send, SendCreatePayload, SendType } from "~/types/send";
 import { prepareSendPayload } from "~/api/bitwarden.helpers";
 import { Cache } from "~/utils/cache";
 import { platform } from "~/utils/platform";
+import { getGenerator as getTotpGenerator } from "~/utils/authenticatorTotp";
 
 type Env = {
   BITWARDENCLI_APPDATA_DIR: string;
@@ -549,10 +550,29 @@ export class Bitwarden {
       const { stdout } = await this.exec(["get", "totp", id], { resetVaultTimeout: true });
       return { result: stdout };
     } catch (execError) {
+      // `bw get totp` needs Premium (or an org item with TOTP enabled), but the key itself is in the item
+      const localCode = await this.generateTotpFromItem(id);
+      if (localCode) return { result: localCode };
+
       captureException("Failed to get TOTP", execError);
       const { error } = await this.handleCommonErrors(execError);
       if (!error) throw execError;
       return { error };
+    }
+  }
+
+  /** Generates the current code from the item's `login.totp` key. Undefined if the item or key can't be used. */
+  private async generateTotpFromItem(id: string): Promise<string | undefined> {
+    try {
+      const { result: item } = await this.getItem(id);
+      const totp = item?.login?.totp;
+      if (!totp) return undefined;
+
+      const [generator, error] = getTotpGenerator(totp);
+      if (error) return undefined;
+      return generator.generate();
+    } catch {
+      return undefined;
     }
   }
 
