@@ -1,18 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Action,
-  ActionPanel,
-  BrowserExtension,
-  Clipboard,
-  Color,
-  environment,
-  getPreferenceValues,
-  Icon,
-  List,
-  showToast,
-  Toast,
-} from "@raycast/api";
-import { usePromise } from "@raycast/utils";
+import { Action, ActionPanel, Clipboard, Color, getPreferenceValues, Icon, List, showToast, Toast } from "@raycast/api";
 import { getGenerator as getTotpGenerator } from "~/utils/authenticatorTotp";
 
 import RootErrorBoundary from "~/components/RootErrorBoundary";
@@ -29,7 +16,9 @@ import { getTransientCopyPreference } from "~/utils/preferences";
 import { showCopySuccessMessage } from "~/utils/clipboard";
 import useFrontmostApplicationName from "~/utils/hooks/useFrontmostApplicationName";
 import { ActionWithReprompt, DebuggingBugReportingActionSection, VaultActionsSection } from "~/components/actions";
-import { Err, tryCatch } from "~/utils/errors";
+import { Err } from "~/utils/errors";
+import useActiveTab from "~/utils/hooks/useActiveTab";
+import { matchesAnyUri } from "~/utils/uriMatch";
 import { useVaultSearch } from "~/utils/search";
 import ListFolderDropdown from "~/components/ListFolderDropdown";
 import ComponentOrderer from "~/components/ComponentOrderer";
@@ -62,8 +51,7 @@ function AuthenticatorList() {
 
     return filteredItems.reduce<{ items: Item[]; tabItems: Item[] }>(
       (acc, item) => {
-        const matchesUrl = item.login?.uris?.some(({ uri }) => uri?.includes(activeTabUrl.url.hostname));
-        if (matchesUrl) {
+        if (matchesAnyUri(activeTabUrl.url.href, item.login?.uris)) {
           acc.tabItems.push(item);
         } else {
           acc.items.push(item);
@@ -245,18 +233,6 @@ function useGetCodeForAction(action: "copy" | "paste") {
       return undefined;
     }
   };
-}
-
-function useActiveTab() {
-  return usePromise(async () => {
-    if (!environment.canAccess(BrowserExtension)) return undefined;
-
-    const [tabs, error] = await tryCatch(BrowserExtension.getTabs());
-    if (error) return undefined;
-
-    const activeTab = tabs.find((tab) => tab.active);
-    return activeTab ? { ...activeTab, url: new URL(activeTab.url) } : undefined;
-  });
 }
 
 type UseVaultItemCodeGeneratorArgs = {

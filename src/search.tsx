@@ -11,6 +11,9 @@ import { Folder, Item } from "~/types/vault";
 import { VaultLoadingFallback } from "~/components/searchVault/VaultLoadingFallback";
 import { useVaultSearch } from "./utils/search";
 import { VaultActionsSection } from "~/components/actions";
+import useActiveTab from "~/utils/hooks/useActiveTab";
+import { matchesAnyUri } from "~/utils/uriMatch";
+import { useMemo } from "react";
 
 const SearchVaultCommand = () => (
   <RootErrorBoundary>
@@ -31,17 +34,35 @@ const SearchVaultCommand = () => (
 function SearchVaultComponent() {
   const { items, folders, isLoading, isEmpty } = useVaultContext();
   const { setSearchText, filteredItems } = useVaultSearch(items);
-  const { favoriteItems, nonFavoriteItems } = useSeparateFavoriteItems(filteredItems);
+  const { data: activeTab, isLoading: isActiveTabLoading } = useActiveTab();
+
+  const { tabItems, otherItems } = useMemo(() => {
+    if (!activeTab) return { tabItems: [], otherItems: filteredItems };
+    const tabItems: Item[] = [];
+    const otherItems: Item[] = [];
+    for (const item of filteredItems) {
+      (matchesAnyUri(activeTab.url.href, item.login?.uris) ? tabItems : otherItems).push(item);
+    }
+    return { tabItems, otherItems };
+  }, [filteredItems, activeTab]);
+
+  const { favoriteItems, nonFavoriteItems } = useSeparateFavoriteItems(otherItems);
+  const hasTabItems = activeTab != null && tabItems.length > 0;
 
   return (
     <List
       searchBarPlaceholder="Search vault"
       filtering={false}
-      isLoading={isLoading}
+      isLoading={isLoading || isActiveTabLoading}
       searchBarAccessory={<ListFolderDropdown />}
       onSearchTextChange={setSearchText}
     >
-      {favoriteItems.length > 0 ? (
+      {hasTabItems && (
+        <List.Section title={`Active Tab (${activeTab.url.hostname})`}>
+          <VaultItemList items={tabItems} folders={folders} />
+        </List.Section>
+      )}
+      {favoriteItems.length > 0 || hasTabItems ? (
         <>
           <List.Section title="Favorites">
             <VaultItemList items={favoriteItems} folders={folders} />
