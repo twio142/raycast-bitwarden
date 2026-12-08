@@ -1,4 +1,5 @@
 import { Clipboard, Icon, Toast, showToast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdatedVaultItem";
@@ -15,7 +16,10 @@ function PasteUsernameAction() {
   const pasteUsername = async () => {
     try {
       const username = await getUpdatedVaultItem(selectedItem, (item) => item.login?.username, "Getting username...");
-      if (username) await Clipboard.paste(username);
+      if (username) {
+        await Clipboard.paste(username);
+        markItemUsed(selectedItem.id);
+      }
     } catch (error) {
       await showToast(Toast.Style.Failure, "Failed to get username");
       captureException("Failed to paste username", error);

@@ -1,4 +1,5 @@
 import { Action, Clipboard, Icon, Toast, showToast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdatedVaultItem";
 import { showCopySuccessMessage } from "~/utils/clipboard";
@@ -16,6 +17,7 @@ function CopyNotesAction() {
       const username = await getUpdatedVaultItem(selectedItem, (item) => item.notes, "Getting notes...");
       if (username) {
         await Clipboard.copy(username, { concealed: getTransientCopyPreference("other") });
+        markItemUsed(selectedItem.id);
         await showCopySuccessMessage("Copied notes to clipboard");
       }
     } catch (error) {

@@ -1,4 +1,5 @@
 import { Clipboard, Icon, showToast, Toast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdatedVaultItem";
@@ -21,6 +22,7 @@ function CopyPrivateKeyAction() {
       );
       if (privateKey) {
         await Clipboard.copy(privateKey, { concealed: getTransientCopyPreference("other") });
+        markItemUsed(selectedItem.id);
         await showCopySuccessMessage("Copied private key to clipboard");
       }
     } catch (error) {

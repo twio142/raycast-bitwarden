@@ -1,4 +1,5 @@
 import { Action, ActionPanel, Clipboard, Detail, Icon, Toast, showToast, useNavigation } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdatedVaultItem";
@@ -16,7 +17,7 @@ function ShowNotesAction() {
   const showNotes = async () => {
     try {
       const notes = await getUpdatedVaultItem(selectedItem, (item) => item.notes, "Getting notes...");
-      if (notes) push(<DetailsScreen itemName={selectedItem.name} notes={notes} />);
+      if (notes) push(<DetailsScreen itemId={selectedItem.id} itemName={selectedItem.name} notes={notes} />);
     } catch (error) {
       await showToast(Toast.Style.Failure, "Failed to get notes");
       captureException("Failed to show notes", error);
@@ -34,9 +35,10 @@ function ShowNotesAction() {
   );
 }
 
-function DetailsScreen({ itemName, notes }: { itemName: string; notes: string }) {
+function DetailsScreen({ itemId, itemName, notes }: { itemId: string; itemName: string; notes: string }) {
   const handleCopy = async () => {
     await Clipboard.copy(notes, { concealed: getTransientCopyPreference("other") });
+    markItemUsed(itemId);
     await showCopySuccessMessage("Copied notes to clipboard");
   };
 

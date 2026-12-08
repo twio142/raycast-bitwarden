@@ -1,4 +1,5 @@
 import { Clipboard, Icon, showToast, Toast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import { capitalize } from "~/utils/strings";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
@@ -33,6 +34,7 @@ function CopyObjectStringFieldsActions<TValue extends Constraint>({
       if (typeof value !== "string") throw new Error(`Value of ${field} is not a string`);
       if (value) {
         await Clipboard.copy(value, { concealed: getTransientCopyPreference("other") });
+        markItemUsed(selectedItem.id);
         await showCopySuccessMessage(`Copied ${label} to clipboard`);
       }
     } catch (error) {

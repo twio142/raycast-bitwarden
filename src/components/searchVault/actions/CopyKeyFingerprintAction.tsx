@@ -1,4 +1,5 @@
 import { Clipboard, Icon, showToast, Toast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdatedVaultItem";
@@ -21,6 +22,7 @@ function CopyKeyFingerprintAction() {
       );
       if (keyFingerprint) {
         await Clipboard.copy(keyFingerprint, { concealed: getTransientCopyPreference("other") });
+        markItemUsed(selectedItem.id);
         await showCopySuccessMessage("Copied key fingerprint to clipboard");
       }
     } catch (error) {

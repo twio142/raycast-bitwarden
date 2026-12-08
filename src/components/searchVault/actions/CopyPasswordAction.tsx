@@ -1,4 +1,5 @@
 import { Clipboard, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import { getTransientCopyPreference } from "~/utils/preferences";
@@ -17,6 +18,7 @@ function CopyPasswordAction({ shortcut }: { shortcut?: Keyboard.Shortcut }) {
       const password = await getUpdatedVaultItem(selectedItem, (item) => item.login?.password, "Getting password...");
       if (password) {
         await Clipboard.copy(password, { concealed: getTransientCopyPreference("password") });
+        markItemUsed(selectedItem.id);
         await showCopySuccessMessage("Copied password to clipboard");
       }
     } catch (error) {

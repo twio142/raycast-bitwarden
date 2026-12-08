@@ -1,4 +1,5 @@
 import { Action, Clipboard, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt, { ActionWithRepromptProps } from "~/components/actions/ActionWithReprompt";
 import { useBitwarden } from "~/context/bitwarden";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
@@ -28,6 +29,7 @@ function CopyTotpAction({ skipReprompt, shortcut }: CopyTotpActionProps) {
 
       await toast?.hide();
       await Clipboard.copy(totp, { concealed: getTransientCopyPreference("other") });
+      markItemUsed(selectedItem.id);
       await showCopySuccessMessage("Copied code to clipboard");
     } catch (error) {
       toast.message = "Failed to get TOTP";

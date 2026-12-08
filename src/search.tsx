@@ -13,7 +13,8 @@ import { useVaultSearch } from "./utils/search";
 import { VaultActionsSection } from "~/components/actions";
 import useActiveTab from "~/utils/hooks/useActiveTab";
 import { matchesAnyUri } from "~/utils/uriMatch";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { getRecentItemId } from "~/utils/recentItem";
 
 const SearchVaultCommand = () => (
   <RootErrorBoundary>
@@ -35,16 +36,19 @@ function SearchVaultComponent() {
   const { items, folders, isLoading, isEmpty } = useVaultContext();
   const { setSearchText, filteredItems } = useVaultSearch(items);
   const { data: activeTab, isLoading: isActiveTabLoading } = useActiveTab();
+  const [recentItemId] = useState(getRecentItemId);
 
-  const { tabItems, otherItems } = useMemo(() => {
-    if (!activeTab) return { tabItems: [], otherItems: filteredItems };
+  const { tabItems, recentItem, otherItems } = useMemo(() => {
     const tabItems: Item[] = [];
     const otherItems: Item[] = [];
+    let recentItem: Item | undefined;
     for (const item of filteredItems) {
-      (matchesAnyUri(activeTab.url.href, item.login?.uris) ? tabItems : otherItems).push(item);
+      if (activeTab && matchesAnyUri(activeTab.url.href, item.login?.uris)) tabItems.push(item);
+      else if (item.id === recentItemId) recentItem = item;
+      else otherItems.push(item);
     }
-    return { tabItems, otherItems };
-  }, [filteredItems, activeTab]);
+    return { tabItems, recentItem, otherItems };
+  }, [filteredItems, activeTab, recentItemId]);
 
   const { favoriteItems, nonFavoriteItems } = useSeparateFavoriteItems(otherItems);
   const hasTabItems = activeTab != null && tabItems.length > 0;
@@ -62,7 +66,12 @@ function SearchVaultComponent() {
           <VaultItemList items={tabItems} folders={folders} />
         </List.Section>
       )}
-      {favoriteItems.length > 0 || hasTabItems ? (
+      {recentItem && (
+        <List.Section title="Recently Used">
+          <VaultItemList items={[recentItem]} folders={folders} />
+        </List.Section>
+      )}
+      {favoriteItems.length > 0 || hasTabItems || recentItem ? (
         <>
           <List.Section title="Favorites">
             <VaultItemList items={favoriteItems} folders={folders} />

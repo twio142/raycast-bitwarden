@@ -1,4 +1,5 @@
 import { Action, Clipboard, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import { markItemUsed } from "~/utils/recentItem";
 import ActionWithReprompt, { ActionWithRepromptProps } from "~/components/actions/ActionWithReprompt";
 import { useBitwarden } from "~/context/bitwarden";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
@@ -28,6 +29,7 @@ function PasteTotpAction({ skipReprompt, shortcut }: PasteTotpActionProps) {
 
       await toast?.hide();
       await Clipboard.paste(totp);
+      markItemUsed(selectedItem.id);
     } catch (error) {
       toast.message = "Failed to get TOTP";
       toast.style = Toast.Style.Failure;
