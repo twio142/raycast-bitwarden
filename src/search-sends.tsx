@@ -187,9 +187,9 @@ const useListSends = (bitwarden: Bitwarden) => {
 const syncAction = {
   title: "Sync Vault",
   shortcut: (platform === "windows"
-    ? { key: "r", modifiers: ["alt"] }
-    : { key: "r", modifiers: ["opt"] }) satisfies Keyboard.Shortcut,
-  shortcutLabel: platform === "windows" ? "Alt+R" : "⌥+R",
+    ? { key: "r", modifiers: ["ctrl"] }
+    : { key: "r", modifiers: ["cmd"] }) satisfies Keyboard.Shortcut,
+  shortcutLabel: platform === "windows" ? "Ctrl+R" : "⌘+R",
 };
 
 function SearchSendsCommandContent() {
@@ -339,7 +339,7 @@ function SearchSendsCommandContent() {
         title="Create New Send"
         target={<CreateSendCommand onSuccess={onCreateSuccess} />}
         icon={Icon.NewDocument}
-        shortcut={{ macOS: { key: "n", modifiers: ["opt"] }, Windows: { key: "n", modifiers: ["alt"] } }}
+        shortcut={{ macOS: { key: "n", modifiers: ["cmd"] }, Windows: { key: "n", modifiers: ["ctrl"] } }}
       />
       <Action
         title={syncAction.title}
@@ -390,21 +390,24 @@ function SearchSendsCommandContent() {
                   title="Remove Password"
                   onAction={() => onRemovePassword(send.id)}
                   icon={Icon.LockUnlocked}
-                  shortcut={{ macOS: { key: "p", modifiers: ["opt"] }, Windows: { key: "p", modifiers: ["alt"] } }}
+                  shortcut={{
+                    macOS: { key: "p", modifiers: ["cmd", "shift"] },
+                    Windows: { key: "p", modifiers: ["ctrl", "shift"] },
+                  }}
                 />
               )}
               <Action.Push
                 title="Edit Send"
                 target={<CreateSendCommand send={send} onSuccess={onEditSuccess} />}
                 icon={Icon.Pencil}
-                shortcut={{ macOS: { key: "e", modifiers: ["opt"] }, Windows: { key: "e", modifiers: ["alt"] } }}
+                shortcut={{ macOS: { key: "e", modifiers: ["cmd"] }, Windows: { key: "e", modifiers: ["ctrl"] } }}
               />
               <Action
                 title="Delete Send"
                 style={Action.Style.Destructive}
                 onAction={() => onDelete(send.id)}
                 icon={Icon.Trash}
-                shortcut={{ macOS: { key: "d", modifiers: ["opt"] }, Windows: { key: "d", modifiers: ["alt"] } }}
+                shortcut={{ macOS: { key: "d", modifiers: ["cmd"] }, Windows: { key: "d", modifiers: ["ctrl"] } }}
               />
               {sendManagementActionSection}
               <DebuggingBugReportingActionSection />

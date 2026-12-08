@@ -29,8 +29,8 @@ function PasteUsernameAction() {
       onAction={pasteUsername}
       repromptDescription={`Pasting the username of <${selectedItem.name}>`}
       shortcut={{
-        macOS: { key: "u", modifiers: ["cmd", "opt"] },
-        Windows: { key: "u", modifiers: ["ctrl", "alt"] },
+        macOS: { key: "u", modifiers: ["cmd", "shift"] },
+        Windows: { key: "u", modifiers: ["ctrl", "shift"] },
       }}
     />
   );

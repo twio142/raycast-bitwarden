@@ -39,7 +39,7 @@ export function VaultActionsSection() {
     <ActionPanel.Section title="Vault Actions">
       <Action
         title="Sync Vault"
-        shortcut={{ macOS: { key: "r", modifiers: ["opt"] }, Windows: { key: "r", modifiers: ["alt"] } }}
+        shortcut={{ macOS: { key: "r", modifiers: ["cmd"] }, Windows: { key: "r", modifiers: ["ctrl"] } }}
         icon={Icon.ArrowClockwise}
         onAction={vault.syncItems}
       />
@@ -47,8 +47,8 @@ export function VaultActionsSection() {
         icon={{ source: "sf_symbols_lock.svg", tintColor: Color.PrimaryText }} // Does not immediately follow theme
         title="Lock Vault"
         shortcut={{
-          macOS: { key: "l", modifiers: ["opt", "shift"] },
-          Windows: { key: "l", modifiers: ["alt", "shift"] },
+          macOS: { key: "l", modifiers: ["cmd", "shift"] },
+          Windows: { key: "l", modifiers: ["ctrl", "shift"] },
         }}
         onAction={handleLockVault}
       />

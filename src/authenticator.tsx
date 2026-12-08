@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Action, ActionPanel, Clipboard, Color, getPreferenceValues, Icon, List, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Clipboard,
+  Color,
+  getPreferenceValues,
+  Icon,
+  Keyboard,
+  List,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { getGenerator as getTotpGenerator } from "~/utils/authenticatorTotp";
 
 import RootErrorBoundary from "~/components/RootErrorBoundary";
@@ -180,7 +191,7 @@ function ConfirmAction({ onConfirm }: { onConfirm: () => void }) {
   );
 }
 
-function CopyCodeAction() {
+function CopyCodeAction({ shortcut }: { shortcut?: Keyboard.Shortcut }) {
   const getCode = useGetCodeForAction("copy");
 
   const copy = async () => {
@@ -191,10 +202,10 @@ function CopyCodeAction() {
     }
   };
 
-  return <Action title="Copy Code" onAction={copy} icon={Icon.Clipboard} />;
+  return <Action title="Copy Code" onAction={copy} icon={Icon.Clipboard} shortcut={shortcut} />;
 }
 
-function PasteCodeAction() {
+function PasteCodeAction({ shortcut }: { shortcut?: Keyboard.Shortcut }) {
   const frontmostAppName = useFrontmostApplicationName();
   const getCode = useGetCodeForAction("paste");
 
@@ -210,6 +221,7 @@ function PasteCodeAction() {
       title={frontmostAppName ? `Paste Code into ${frontmostAppName}` : "Paste Code"}
       onAction={paste}
       icon={Icon.Window}
+      shortcut={shortcut}
     />
   );
 }

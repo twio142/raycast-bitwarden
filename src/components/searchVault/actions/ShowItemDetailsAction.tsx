@@ -1,4 +1,4 @@
-import { Icon, useNavigation } from "@raycast/api";
+import { Icon, Keyboard, useNavigation } from "@raycast/api";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import ItemDetails from "~/components/searchVault/ItemDetails";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
@@ -14,7 +14,7 @@ import { useVaultListeners, VaultListenersContext } from "../context/vaultListen
  * fresh React tree, all ancestor contexts (Bitwarden CLI, session, vault, and
  * vault listeners) must be explicitly re-provided around {@link ItemDetails}.
  */
-function ShowItemDetailsAction() {
+function ShowItemDetailsAction({ shortcut }: { shortcut?: Keyboard.Shortcut }) {
   const { push } = useNavigation();
 
   const bitwarden = useBitwarden();
@@ -42,6 +42,7 @@ function ShowItemDetailsAction() {
       title="Show Details"
       icon={Icon.List}
       onAction={showDetails}
+      shortcut={shortcut}
       repromptDescription={`Showing the details of <${selectedItem.name}>`}
     />
   );

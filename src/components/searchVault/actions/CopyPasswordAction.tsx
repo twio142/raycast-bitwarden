@@ -1,4 +1,4 @@
-import { Clipboard, Icon, showToast, Toast } from "@raycast/api";
+import { Clipboard, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import { getTransientCopyPreference } from "~/utils/preferences";
@@ -6,7 +6,7 @@ import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdated
 import { captureException } from "~/utils/development";
 import { showCopySuccessMessage } from "~/utils/clipboard";
 
-function CopyPasswordAction() {
+function CopyPasswordAction({ shortcut }: { shortcut?: Keyboard.Shortcut }) {
   const selectedItem = useSelectedVaultItem();
   const getUpdatedVaultItem = useGetUpdatedVaultItem();
 
@@ -30,7 +30,12 @@ function CopyPasswordAction() {
       title="Copy Password"
       icon={Icon.Key}
       onAction={handleCopyPassword}
-      shortcut={{ macOS: { key: "p", modifiers: ["opt"] }, Windows: { key: "p", modifiers: ["alt"] } }}
+      shortcut={
+        shortcut ?? {
+          macOS: { key: "p", modifiers: ["cmd", "shift"] },
+          Windows: { key: "p", modifiers: ["ctrl", "shift"] },
+        }
+      }
       repromptDescription={`Copying the password of <${selectedItem.name}>`}
     />
   );

@@ -1,11 +1,11 @@
-import { Clipboard, Icon, Toast, showToast } from "@raycast/api";
+import { Clipboard, Icon, Keyboard, Toast, showToast } from "@raycast/api";
 import ActionWithReprompt from "~/components/actions/ActionWithReprompt";
 import { useSelectedVaultItem } from "~/components/searchVault/context/vaultItem";
 import useGetUpdatedVaultItem from "~/components/searchVault/utils/useGetUpdatedVaultItem";
 import { captureException } from "~/utils/development";
 import useFrontmostApplicationName from "~/utils/hooks/useFrontmostApplicationName";
 
-function PastePasswordAction() {
+function PastePasswordAction({ shortcut }: { shortcut?: Keyboard.Shortcut }) {
   const selectedItem = useSelectedVaultItem();
   const getUpdatedVaultItem = useGetUpdatedVaultItem();
   const actionTitle = useActionTitle();
@@ -27,7 +27,12 @@ function PastePasswordAction() {
       title={actionTitle}
       icon={Icon.Window}
       onAction={pastePassword}
-      shortcut={{ macOS: { key: "p", modifiers: ["cmd", "opt"] }, Windows: { key: "p", modifiers: ["ctrl", "alt"] } }}
+      shortcut={
+        shortcut ?? {
+          macOS: { key: "p", modifiers: ["cmd", "opt"] },
+          Windows: { key: "p", modifiers: ["ctrl", "alt"] },
+        }
+      }
       repromptDescription={`Pasting the password of <${selectedItem.name}>`}
     />
   );

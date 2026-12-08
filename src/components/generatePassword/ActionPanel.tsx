@@ -25,7 +25,7 @@ const GeneratePasswordActionPanel = (props: GeneratePasswordActionPanelProps) =>
             title="Copy Password"
             icon={Icon.Clipboard}
             onAction={handleCopy(password)}
-            shortcut={{ macOS: { key: "enter", modifiers: ["opt"] }, Windows: { key: "enter", modifiers: ["alt"] } }}
+            shortcut={{ macOS: { key: "enter", modifiers: ["cmd"] }, Windows: { key: "enter", modifiers: ["ctrl"] } }}
           />
           <Action.Paste
             title="Paste Password to Active App"
@@ -33,8 +33,8 @@ const GeneratePasswordActionPanel = (props: GeneratePasswordActionPanelProps) =>
             content={password}
             shortcut={{
               key: "enter",
-              macOS: { key: "enter", modifiers: ["opt", "shift"] },
-              Windows: { key: "enter", modifiers: ["alt", "shift"] },
+              macOS: { key: "enter", modifiers: ["cmd"] },
+              Windows: { key: "enter", modifiers: ["ctrl"] },
             }}
           />
         </>
@@ -43,8 +43,8 @@ const GeneratePasswordActionPanel = (props: GeneratePasswordActionPanelProps) =>
         title="Regenerate Password"
         icon={Icon.ArrowClockwise}
         shortcut={{
-          macOS: { key: "backspace", modifiers: ["opt"] },
-          Windows: { key: "backspace", modifiers: ["alt"] },
+          macOS: { key: "backspace", modifiers: ["cmd"] },
+          Windows: { key: "backspace", modifiers: ["ctrl"] },
         }}
         /* avoid passing a reference to onAction because, for some reason, a string
         is passed to it, even though the type says otherwise 🤔 */

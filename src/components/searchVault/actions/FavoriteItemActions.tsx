@@ -28,7 +28,7 @@ function FavoriteItemActions() {
           title={isLocalFavorite ? "Remove Favorite" : "Mark As Favorite"}
           onAction={handleToggleFavorite}
           icon={isLocalFavorite ? Icon.StarDisabled : Icon.Star}
-          shortcut={{ macOS: { key: "f", modifiers: ["opt"] }, Windows: { key: "f", modifiers: ["alt"] } }}
+          shortcut={{ macOS: { key: "f", modifiers: ["cmd"] }, Windows: { key: "f", modifiers: ["ctrl"] } }}
         />
       )}
       {(isBitwardenFavorite || isLocalFavorite) && (
@@ -38,8 +38,8 @@ function FavoriteItemActions() {
             onAction={handleMoveFavorite("up")}
             icon={Icon.ArrowUpCircleFilled}
             shortcut={{
-              macOS: { key: "arrowUp", modifiers: ["opt", "shift"] },
-              Windows: { key: "arrowUp", modifiers: ["alt", "shift"] },
+              macOS: { key: "arrowUp", modifiers: ["cmd", "shift"] },
+              Windows: { key: "arrowUp", modifiers: ["ctrl", "shift"] },
             }}
           />
           <Action
@@ -47,8 +47,8 @@ function FavoriteItemActions() {
             onAction={handleMoveFavorite("down")}
             icon={Icon.ArrowDownCircleFilled}
             shortcut={{
-              macOS: { key: "arrowDown", modifiers: ["opt", "shift"] },
-              Windows: { key: "arrowDown", modifiers: ["alt", "shift"] },
+              macOS: { key: "arrowDown", modifiers: ["cmd", "shift"] },
+              Windows: { key: "arrowDown", modifiers: ["ctrl", "shift"] },
             }}
           />
         </>

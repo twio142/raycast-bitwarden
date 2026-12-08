@@ -134,7 +134,7 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
                 icon={showPassword ? Icon.EyeDisabled : Icon.Eye}
                 title={showPassword ? "Hide Password" : "Show Password"}
                 onAction={() => setShowPassword((prev) => !prev)}
-                shortcut={{ macOS: { key: "e", modifiers: ["opt"] }, Windows: { key: "e", modifiers: ["alt"] } }}
+                shortcut={{ macOS: { key: "e", modifiers: ["cmd"] }, Windows: { key: "e", modifiers: ["ctrl"] } }}
               />
             </>
             {unlockError && (
@@ -167,7 +167,7 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
           />
           <Form.Description
             title=""
-            text={`Press ${platform === "macos" ? "⌥" : "Alt"}+E to ${showPassword ? "hide" : "show"} password`}
+            text={`Press ${platform === "macos" ? "⌘" : "Ctrl"} E to ${showPassword ? "hide" : "show"} password`}
           />
         </>
       )}

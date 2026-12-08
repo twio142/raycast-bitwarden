@@ -193,7 +193,7 @@ function LinkItemField({ item, onToggleDetailPanel }: LinkItemFieldProps) {
           <CopyFieldItemAction label={item.label} content={copyContent} />
           <Action.OpenInBrowser
             url={item.value}
-            shortcut={{ macOS: { modifiers: ["cmd"], key: "return" }, Windows: { modifiers: ["ctrl"], key: "return" } }}
+            shortcut={{ macOS: { modifiers: ["cmd"], key: "o" }, Windows: { modifiers: ["ctrl"], key: "o" } }}
           />
         </>
       }

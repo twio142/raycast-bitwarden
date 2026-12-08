@@ -43,7 +43,7 @@ function CopyTotpAction({ skipReprompt, shortcut }: CopyTotpActionProps) {
     shortcut:
       shortcut === null
         ? undefined
-        : shortcut ?? { macOS: { key: "t", modifiers: ["opt"] }, Windows: { key: "t", modifiers: ["alt"] } },
+        : shortcut ?? { macOS: { key: "t", modifiers: ["cmd"] }, Windows: { key: "t", modifiers: ["ctrl"] } },
   };
 
   return skipReprompt ? (
