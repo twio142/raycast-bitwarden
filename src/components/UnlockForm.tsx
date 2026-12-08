@@ -10,6 +10,8 @@ import useVaultMessages from "~/utils/hooks/useVaultMessages";
 import { useLocalStorageItem } from "~/utils/localstorage";
 import { platform } from "~/utils/platform";
 import { getLabelForTimeoutPreference } from "~/utils/preferences";
+import useOnceEffect from "~/utils/hooks/useOnceEffect";
+import { deleteKeychainMasterPassword, getKeychainMasterPassword, saveKeychainMasterPassword } from "~/utils/keychain";
 
 type UnlockFormProps = {
   pendingAction?: Promise<void>;
@@ -20,13 +22,31 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
   const bitwarden = useBitwarden();
   const { userMessage, serverMessage, shouldShowServer } = useVaultMessages();
 
-  const [isLoading, setLoading] = useState(false);
+  // On macOS, start loading: the saved master password is tried before the form is shown.
+  const [isLoading, setLoading] = useState(platform === "macos");
   const [unlockError, setUnlockError] = useState<string>();
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [lockReason, { remove: clearLockReason }] = useLocalStorageItem(LOCAL_STORAGE_KEY.VAULT_LOCK_REASON);
 
-  async function onSubmit(args?: { retryInvalidSessionToken?: boolean }) {
+  useOnceEffect(async () => {
+    if (platform !== "macos") return;
+    const savedPassword = await getKeychainMasterPassword();
+    if (savedPassword) {
+      await unlock(savedPassword, { fromKeychain: true });
+    } else {
+      setLoading(false);
+    }
+  });
+
+  function onSubmit() {
+    return unlock(password);
+  }
+
+  async function unlock(
+    password: string,
+    args?: { fromKeychain?: boolean; retryInvalidSessionToken?: boolean }
+  ): Promise<void> {
     if (password.length === 0) return;
 
     try {
@@ -52,7 +72,7 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
           const { error: loginError } = await bitwarden.login();
           if (loginError) throw loginError;
         } catch (error) {
-          return handleUnlockError(error, {
+          return handleUnlockError(error, password, {
             title: "Failed to log in",
             fallbackMessage: `Please check your ${shouldShowServer ? "Server URL, " : ""}API Key and Secret.`,
           });
@@ -63,9 +83,17 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
       const { error: unlockError } = await bitwarden.unlock(password);
       if (unlockError) {
         if (unlockError instanceof InvalidSessionTokenError && !args?.retryInvalidSessionToken) {
-          return await onSubmit({ retryInvalidSessionToken: true });
+          return await unlock(password, { ...args, retryInvalidSessionToken: true });
         }
-        return handleUnlockError(unlockError, {
+        if (args?.fromKeychain && isInvalidMasterPasswordError(unlockError, password)) {
+          // The saved password is outdated (e.g. changed elsewhere): forget it and ask for the new one.
+          await deleteKeychainMasterPassword();
+          toast.style = Toast.Style.Failure;
+          toast.title = "Saved master password no longer works";
+          toast.message = "Please enter it again";
+          return;
+        }
+        return handleUnlockError(unlockError, password, {
           title: "Failed to unlock vault",
           fallbackMessage: "Please check your credentials",
         });
@@ -76,8 +104,9 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
       toast.message = undefined;
 
       await clearLockReason();
+      if (!args?.fromKeychain) await saveKeychainMasterPassword(password);
     } catch (error) {
-      await handleUnlockError(error, {
+      await handleUnlockError(error, password, {
         title: "Failed to unlock vault",
         fallbackMessage: "Please check your credentials",
       });
@@ -86,7 +115,11 @@ const UnlockForm = ({ pendingAction = Promise.resolve() }: UnlockFormProps) => {
     }
   }
 
-  async function handleUnlockError(error: unknown, toastOptions: { title: string; fallbackMessage: string }) {
+  async function handleUnlockError(
+    error: unknown,
+    password: string,
+    toastOptions: { title: string; fallbackMessage: string }
+  ) {
     const { title, fallbackMessage } = toastOptions;
 
     const { displayableError = fallbackMessage, treatedError } = getUsefulError(error, password);
@@ -192,6 +225,10 @@ function TimeoutInfoDescription() {
       text={`Timeout is set to ${timeoutLabel}, this can be configured in the extension settings`}
     />
   );
+}
+
+function isInvalidMasterPasswordError(error: unknown, password: string) {
+  return /Invalid master password/i.test(treatError(error, { omitSensitiveValue: password }));
 }
 
 function getUsefulError(error: unknown, password: string) {

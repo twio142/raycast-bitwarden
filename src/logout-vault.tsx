@@ -2,6 +2,7 @@ import { Alert, Icon, confirmAlert, showToast, Toast } from "@raycast/api";
 import { Bitwarden } from "~/api/bitwarden";
 import { cleanupPostLogout } from "~/context/session";
 import { NotLoggedInError } from "~/utils/errors";
+import { deleteKeychainMasterPassword } from "~/utils/keychain";
 
 async function logoutVaultCommand() {
   try {
@@ -29,6 +30,7 @@ async function logoutVaultCommand() {
   }
 
   try {
+    await deleteKeychainMasterPassword();
     await cleanupPostLogout();
     await showToast(Toast.Style.Success, "Successfully logged out");
   } catch (error) {
