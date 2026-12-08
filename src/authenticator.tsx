@@ -153,7 +153,7 @@ function ListItem({ item }: { item: Item }) {
         actions={
           <ActionPanel>
             {canGenerate ? (
-              <ComponentOrderer first={preferences.primaryAction}>
+              <ComponentOrderer first={preferences.authenticatorPrimaryAction}>
                 <CopyCodeAction data-order-key="copy" />
                 <PasteCodeAction data-order-key="paste" />
               </ComponentOrderer>

@@ -108,7 +108,7 @@
       ],
       "preferences": [
         {
-          "name": "primaryAction",
+          "name": "authenticatorPrimaryAction",
           "type": "dropdown",
           "description": "The primary action to perform on an authenticator code.",
           "required": false,

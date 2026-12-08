@@ -45,6 +45,7 @@ jest.mock(
         shouldCacheVaultItems: true,
         windowActionOnCopy: "close",
         primaryAction: "copy",
+        authenticatorPrimaryAction: "copy",
         syncOnLaunch: true,
       })
     ),
