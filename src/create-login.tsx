@@ -10,11 +10,14 @@ import { useVaultContext, VaultProvider } from "~/context/vault";
 import { getPasswordGeneratorOptions } from "./utils/passwords";
 import { platform } from "~/utils/platform";
 
+type CreateItemType = "login" | "note";
+
 type CreateLoginFormValues = {
   name: string;
   username: string;
   visiblePassword: string;
   hiddenPassword: string;
+  note: string;
   folderId: string;
   uri: string;
 };
@@ -35,31 +38,38 @@ function CreateLoginComponent() {
   const bitwarden = useBitwarden();
   const { folders } = useVaultContext();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [itemType, setItemType] = useState<CreateItemType>("login");
+  const isNote = itemType === "note";
+  const itemLabel = isNote ? "Note" : "Login";
 
   async function onSubmit(values: CreateLoginFormValues) {
-    const toast = await showToast({ title: "Creating Login...", style: Toast.Style.Animated });
+    const toast = await showToast({ title: `Creating ${itemLabel}...`, style: Toast.Style.Animated });
     setIsSubmitting(true);
     try {
-      const { name, username, visiblePassword, hiddenPassword, folderId, uri } = values;
-      const password = showPassword ? visiblePassword : hiddenPassword;
+      const { name, username, visiblePassword, hiddenPassword, note, folderId, uri } = values;
       const effectiveFolderId = folderId === FOLDER_OPTIONS.NO_FOLDER ? null : folderId;
-      const { error } = await bitwarden.createLoginItem({
-        name,
-        username: username || undefined,
-        password,
-        folderId: effectiveFolderId,
-        uri: uri || undefined,
-      });
+      const { error } = isNote
+        ? await bitwarden.createSecureNoteItem({ name, notes: note, folderId: effectiveFolderId })
+        : await bitwarden.createLoginItem({
+            name,
+            username: username || undefined,
+            password: showPassword ? visiblePassword : hiddenPassword,
+            folderId: effectiveFolderId,
+            uri: uri || undefined,
+          });
       if (error) throw error;
 
       toast.style = Toast.Style.Success;
-      toast.title = "Login created";
+      toast.title = `${itemLabel} created`;
       toast.message = name;
       reset();
-      await showHUD(`Login created: ${name}`, { clearRootSearch: true, popToRootType: PopToRootType.Immediate });
+      await showHUD(`${itemLabel} created: ${name}`, {
+        clearRootSearch: true,
+        popToRootType: PopToRootType.Immediate,
+      });
     } catch (error) {
       toast.style = Toast.Style.Failure;
-      toast.title = "Failed to create login";
+      toast.title = `Failed to create ${itemLabel.toLowerCase()}`;
       toast.message = undefined;
     } finally {
       setIsSubmitting(false);
@@ -75,13 +85,15 @@ function CreateLoginComponent() {
       username: "",
       visiblePassword: "",
       hiddenPassword: "",
+      note: "",
       folderId: FOLDER_OPTIONS.NO_FOLDER,
       uri: "",
     },
     validation: {
       name: FormValidation.Required,
-      visiblePassword: showPassword ? FormValidation.Required : undefined,
-      hiddenPassword: showPassword ? undefined : FormValidation.Required,
+      visiblePassword: !isNote && showPassword ? FormValidation.Required : undefined,
+      hiddenPassword: !isNote && !showPassword ? FormValidation.Required : undefined,
+      note: isNote ? FormValidation.Required : undefined,
     },
   });
 
@@ -130,23 +142,37 @@ function CreateLoginComponent() {
       isLoading={isSubmitting}
       actions={
         <ActionPanel>
-          <Action.SubmitForm title="Create Login" onSubmit={handleSubmit} icon={Icon.NewDocument} />
-          <Action
-            icon={showPassword ? Icon.EyeDisabled : Icon.Eye}
-            title={showPassword ? "Hide Password" : "Show Password"}
-            onAction={togglePasswordVisibility}
-            shortcut={{ macOS: { key: "e", modifiers: ["cmd"] }, Windows: { key: "e", modifiers: ["ctrl"] } }}
-          />
-          <Action
-            icon={Icon.Key}
-            title="Generate Password"
-            onAction={generatePassword}
-            shortcut={{ macOS: { key: "n", modifiers: ["cmd"] }, Windows: { key: "g", modifiers: ["ctrl"] } }}
-          />
+          <Action.SubmitForm title={`Create ${itemLabel}`} onSubmit={handleSubmit} icon={Icon.NewDocument} />
+          {!isNote && (
+            <>
+              <Action
+                icon={showPassword ? Icon.EyeDisabled : Icon.Eye}
+                title={showPassword ? "Hide Password" : "Show Password"}
+                onAction={togglePasswordVisibility}
+                shortcut={{ macOS: { key: "e", modifiers: ["cmd"] }, Windows: { key: "e", modifiers: ["ctrl"] } }}
+              />
+              <Action
+                icon={Icon.Key}
+                title="Generate Password"
+                onAction={generatePassword}
+                shortcut={{ macOS: { key: "n", modifiers: ["cmd"] }, Windows: { key: "g", modifiers: ["ctrl"] } }}
+              />
+            </>
+          )}
           <DebuggingBugReportingActionSection />
         </ActionPanel>
       }
     >
+      <Form.Dropdown
+        id="itemType"
+        title="Type"
+        value={itemType}
+        onChange={(value) => setItemType(value as CreateItemType)}
+        storeValue={false}
+      >
+        <Form.Dropdown.Item value="login" title="Login" icon={Icon.Globe} />
+        <Form.Dropdown.Item value="note" title="Note" icon={Icon.Document} />
+      </Form.Dropdown>
       <Form.TextField {...itemProps.name} title="Name" placeholder="GitHub, Gmail" storeValue={false} />
       <Form.Dropdown {...itemProps.folderId} title="Folder" placeholder="Select folder" storeValue={false}>
         {folders.map((folder) => (
@@ -158,19 +184,25 @@ function CreateLoginComponent() {
           />
         ))}
       </Form.Dropdown>
-      <Form.TextField {...itemProps.username} title="Username" placeholder="john.doe@mail.com" storeValue={false} />
-      <Form.TextField {...itemProps.uri} title="Website URI" placeholder="example.com" storeValue={false} />
-      {showPassword ? (
-        <Form.TextField {...itemProps.visiblePassword} {...passwordFieldProps} />
+      {isNote ? (
+        <Form.TextArea {...itemProps.note} title="Notes" placeholder="Enter notes" storeValue={false} />
       ) : (
-        <Form.PasswordField {...itemProps.hiddenPassword} {...passwordFieldProps} />
+        <>
+          <Form.TextField {...itemProps.username} title="Username" placeholder="john.doe@mail.com" storeValue={false} />
+          <Form.TextField {...itemProps.uri} title="Website URI" placeholder="example.com" storeValue={false} />
+          {showPassword ? (
+            <Form.TextField {...itemProps.visiblePassword} {...passwordFieldProps} />
+          ) : (
+            <Form.PasswordField {...itemProps.hiddenPassword} {...passwordFieldProps} />
+          )}
+          <Form.Description
+            title=""
+            text={`Press ${platform === "macos" ? "⌘" : "Ctrl"} E to ${
+              showPassword ? "hide" : "show"
+            } password\nPress ${platform === "macos" ? "⌘" : "Ctrl"} N to generate password`}
+          />
+        </>
       )}
-      <Form.Description
-        title=""
-        text={`Press ${platform === "macos" ? "⌘" : "Ctrl"} E to ${showPassword ? "hide" : "show"} password\nPress ${
-          platform === "macos" ? "⌘" : "Ctrl"
-        } N to generate password`}
-      />
     </Form>
   );
 }

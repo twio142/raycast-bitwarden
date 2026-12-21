@@ -86,6 +86,12 @@ type CreateLoginItemOptions = {
   uri?: string;
 };
 
+type CreateSecureNoteItemOptions = {
+  name: string;
+  notes: string;
+  folderId: string | null;
+};
+
 const { supportPath } = environment;
 
 const Δ = "5"; // changing this forces a new bin download for people that had a failed one
@@ -507,6 +513,31 @@ export class Bitwarden {
       return { result: JSON.parse<Item>(stdout) };
     } catch (execError) {
       captureException("Failed to create login item", execError);
+      const { error } = await this.handleCommonErrors(execError);
+      if (!error) throw execError;
+      return { error };
+    }
+  }
+
+  async createSecureNoteItem(options: CreateSecureNoteItemOptions): Promise<MaybeError<Item>> {
+    try {
+      const { error: itemTemplateError, result: itemTemplate } = await this.getTemplate<Item>("item");
+      if (itemTemplateError) throw itemTemplateError;
+
+      itemTemplate.name = options.name;
+      itemTemplate.type = ItemType.NOTE;
+      itemTemplate.folderId = options.folderId || null;
+      itemTemplate.notes = options.notes || null;
+      itemTemplate.secureNote = { type: 0 };
+      itemTemplate.login = undefined;
+
+      const { result: encodedItem, error: encodeError } = await this.encode(JSON.stringify(itemTemplate));
+      if (encodeError) throw encodeError;
+
+      const { stdout } = await this.exec(["create", "item", encodedItem], { resetVaultTimeout: true });
+      return { result: JSON.parse<Item>(stdout) };
+    } catch (execError) {
+      captureException("Failed to create secure note item", execError);
       const { error } = await this.handleCommonErrors(execError);
       if (!error) throw execError;
       return { error };
