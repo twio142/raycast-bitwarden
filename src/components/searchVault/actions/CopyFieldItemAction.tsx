@@ -6,9 +6,11 @@ import { showCopySuccessMessage } from "~/utils/clipboard";
 import { captureException } from "~/utils/development";
 import { getTransientCopyPreference } from "~/utils/preferences";
 
+type Content = string | number | Clipboard.Content;
+
 type CopyFieldItemActionProps = {
   label: string;
-  content: string | number | Clipboard.Content;
+  content: Content | (() => Promise<Content | undefined>);
   type?: "password" | "other";
   shortcut?: Keyboard.Shortcut;
 };
@@ -18,7 +20,9 @@ function CopyFieldItemAction({ label, content, type, shortcut }: CopyFieldItemAc
   const tryCopy = async () => {
     try {
       const concealed = getTransientCopyPreference(type ?? "other");
-      await Clipboard.copy(content, { concealed });
+      const value = typeof content === "function" ? await content() : content;
+      if (value === undefined) return;
+      await Clipboard.copy(value, { concealed });
       markItemUsed(vaultItem?.id);
       await showCopySuccessMessage(`Copied ${label}`);
     } catch (error) {

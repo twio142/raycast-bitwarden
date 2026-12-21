@@ -1,6 +1,5 @@
 import { List, Icon, ActionPanel } from "@raycast/api";
 import RootErrorBoundary from "~/components/RootErrorBoundary";
-import VaultListenersProvider from "~/components/searchVault/context/vaultListeners";
 import VaultItem from "~/components/searchVault/Item";
 import ListFolderDropdown from "~/components/ListFolderDropdown";
 import { BitwardenProvider } from "~/context/bitwarden";
@@ -20,21 +19,19 @@ const SearchVaultCommand = () => (
   <RootErrorBoundary>
     <BitwardenProvider loadingFallback={<VaultLoadingFallback />}>
       <SessionProvider unlock>
-        <VaultListenersProvider>
-          <VaultProvider>
-            <FavoritesProvider>
-              <SearchVaultComponent />
-            </FavoritesProvider>
-          </VaultProvider>
-        </VaultListenersProvider>
+        <VaultProvider>
+          <FavoritesProvider>
+            <SearchVaultComponent />
+          </FavoritesProvider>
+        </VaultProvider>
       </SessionProvider>
     </BitwardenProvider>
   </RootErrorBoundary>
 );
 
 function SearchVaultComponent() {
-  const { items, folders, isLoading, isEmpty } = useVaultContext();
-  const { setSearchText, filteredItems } = useVaultSearch(items);
+  const { items, folders, currentFolderId, isLoading, isEmpty } = useVaultContext();
+  const { setSearchText, filteredItems, limit, pagination } = useVaultSearch(items, currentFolderId);
   const { data: activeTab, isLoading: isActiveTabLoading } = useActiveTab();
   const [recentItemId] = useState(getRecentItemId);
 
@@ -50,12 +47,16 @@ function SearchVaultComponent() {
     return { tabItems, recentItem, otherItems };
   }, [filteredItems, activeTab, recentItemId]);
 
-  const { favoriteItems, nonFavoriteItems } = useSeparateFavoriteItems(otherItems);
+  const groups = useSeparateFavoriteItems(otherItems);
+  const favoriteItems = groups.favoriteItems.slice(0, limit);
+  const nonFavoriteItems = groups.nonFavoriteItems.slice(0, Math.max(0, limit - favoriteItems.length));
+  const folderMap = useMemo(() => new Map(folders.map((f) => [f.id, f])), [folders]);
   const hasTabItems = activeTab != null && tabItems.length > 0;
 
   return (
     <List
       searchBarPlaceholder="Search vault"
+      pagination={pagination}
       filtering={false}
       isLoading={isLoading || isActiveTabLoading}
       searchBarAccessory={<ListFolderDropdown />}
@@ -63,25 +64,25 @@ function SearchVaultComponent() {
     >
       {hasTabItems && (
         <List.Section title={`Active Tab (${activeTab.url.hostname})`}>
-          <VaultItemList items={tabItems} folders={folders} />
+          <VaultItemList items={tabItems} folders={folderMap} />
         </List.Section>
       )}
       {recentItem && (
         <List.Section title="Recently Used">
-          <VaultItemList items={[recentItem]} folders={folders} />
+          <VaultItemList items={[recentItem]} folders={folderMap} />
         </List.Section>
       )}
       {favoriteItems.length > 0 || hasTabItems || recentItem ? (
         <>
           <List.Section title="Favorites">
-            <VaultItemList items={favoriteItems} folders={folders} />
+            <VaultItemList items={favoriteItems} folders={folderMap} />
           </List.Section>
           <List.Section title="Other Items">
-            <VaultItemList items={nonFavoriteItems} folders={folders} />
+            <VaultItemList items={nonFavoriteItems} folders={folderMap} />
           </List.Section>
         </>
       ) : (
-        <VaultItemList items={nonFavoriteItems} folders={folders} />
+        <VaultItemList items={nonFavoriteItems} folders={folderMap} />
       )}
       {isLoading ? (
         <List.EmptyView icon={Icon.ArrowClockwise} title="Loading..." description="Please wait." />
@@ -107,18 +108,14 @@ function SearchVaultComponent() {
   );
 }
 
-function VaultItemList({ items, folders }: { items: Item[]; folders: Folder[] }) {
+function VaultItemList({ items, folders }: { items: Item[]; folders: Map<string, Folder> }) {
   return (
     <>
       {items.map((item) => (
-        <VaultItem key={item.id} item={item} folder={getItemFolder(folders, item)} />
+        <VaultItem key={item.id} item={item} folder={item.folderId ? folders.get(item.folderId) : undefined} />
       ))}
     </>
   );
-}
-
-function getItemFolder(folderList: Folder[], item: Item) {
-  return folderList.find((folder) => folder.id === item.folderId);
 }
 
 export default SearchVaultCommand;
